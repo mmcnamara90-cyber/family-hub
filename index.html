@@ -95,7 +95,7 @@ label>input,label>select,label>textarea{display:block;width:100%;margin-top:4px;
 <form id="fbf"><label for="fbt">What feedback would you like to see this hub incorporate? How can we improve it to meet everyone's needs?<textarea id="fbt" rows="2" maxlength="4000" required placeholder="For example: show flight times on each day"></textarea></label><button class="b" id="fbb">Send feedback</button></form>
 <p class="sub" id="fbn">Write it as an instruction, in your own words. The trip organizer and Claude will go through every note. Your name isn't saved with it.</p>
 <details id="fbl" hidden><summary></summary><ul></ul></details></div></section>
-<nav aria-label="Sections"><a data-v="days" href="#days">Days</a><a data-v="todos" href="#todos">To-dos</a><a data-v="spending" href="#spending">Spending</a><a data-v="travel" href="#travel">Travel</a><a data-v="family" href="#family">Family</a><a data-v="wishes" href="#wishes">Wishes ✨</a></nav>
+<nav aria-label="Sections"><a data-v="days" href="#days">Days</a><a data-v="todos" href="#todos">To-dos</a><a data-v="spending" href="#spending">Spending</a><a data-v="travel" href="#travel">Travel</a><a data-v="packing" href="#packing">Packing</a><a data-v="family" href="#family">Family</a><a data-v="wishes" href="#wishes">Wishes ✨</a></nav>
 <main><div id="msg" role="status"></div><div id="view"><p class="sub">Loading the trip…</p></div></main>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <div id="toast" role="status" hidden></div>
@@ -103,7 +103,7 @@ label>input,label>select,label>textarea{display:block;width:100%;margin-top:4px;
 {
 const $=i=>document.getElementById(i),
 esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COLS=['people','days','todos','plans','expenses','travel','settings','wishes'];
+const COLS=['people','days','todos','plans','expenses','travel','settings','wishes','supplies'];
 const D={},ready={};COLS.forEach(c=>D[c]={});
 const PRE=window.HUB_PRE||'';document.querySelectorAll('nav a').forEach(a=>a.href='#'+PRE+a.dataset.v);
 let db=null,canWrite=null,view='days',day=null,who='',shown='open',form=null,toastT=0;
@@ -197,6 +197,14 @@ travel(){
  <table class="stack"><thead><tr><th>Who</th><th>Getting there</th><th>Getting home</th></tr></thead><tbody>${people().map(p=>`<tr><td data-l="Who"><b>${esc(p.name)}</b></td><td data-l="Getting there">${cell(p,'there')}</td><td data-l="Getting home">${cell(p,'home')}</td></tr>`).join('')}</tbody></table>
  ${Object.keys(WAY).map(w=>{const a=ls.filter(l=>l.way===w);return a.length?`<section><h3>${WAY[w]}</h3><ul>${a.map(legRow).join('')}</ul></section>`:''}).join('')}
  <p class="sub gap">Reservation numbers are fine here. Please leave out passport and card numbers, full birth dates and account logins.</p>`},
+packing(){
+ const all=list('supplies').sort(by('item')),need=all.filter(x=>!x.bought),got=all.filter(x=>x.bought);
+ const row=x=>{const e=D.expenses[x.expense];return `<li class="row"><div><h4>${esc(x.item)}${x.qty?` <span class="tag">${esc(x.qty)}</span>`:''}</h4>
+ <p class="sub">${x.bought?'Bought'+(x.buyer?' by '+esc(name(x.buyer)):''):x.buyer?esc(name(x.buyer))+' is buying':'Nobody is buying this yet'}${e?' · '+usd(e.amount)+' in Spending'+(e.claim&&e.paidOn?', reimbursed':''):''}</p>${x.note?`<p class="sub" style="white-space:pre-wrap">${esc(x.note)}</p>`:''}</div>
+ ${canWrite===false||e?'':`<button class="g" id="b-${esc(x.id)}" data-buy="${esc(x.id)}">${x.bought?'Add the cost':'Bought it'}</button>`}${ed('supplies',x.id,x.item)}</li>`};
+ return `<div class="top"><h2>Shared packing</h2>${add('supplies','Add an item')}</div><p class="sub">Things worth buying once for the whole group. Everyone packs their own clothes and personal items.</p>
+ <section><h3>To buy</h3>${need.length?`<ul>${need.map(row).join('')}</ul>`:'<p class="sub">Nothing left to buy.</p>'}</section>
+ ${got.length?`<section><h3>Bought</h3><ul>${got.map(row).join('')}</ul></section>`:''}`},
 wishes(){
  const ws=list('wishes').map(w=>({...w,votes:voters(w)})).sort((a,b)=>b.votes.length-a.votes.length||(b.made||'').localeCompare(a.made||''));
  return `<div class="top"><h2>Wishes ✨</h2>${add('wishes','Add a wish')}</div><p class="sub">Your hopes and dreams for the trip, big or small. Everyone in the hub can read them, and the most upvoted come first.</p>
@@ -212,14 +220,16 @@ const ppl=()=>people().map(p=>[p.id,p.name]),grown=()=>adults().map(p=>[p.id,p.n
 const F={
 todos:{one:'to-do',f:()=>[['title','What needs doing?','text',1],['assignees','Who is doing it?','picks',0,grown()],['lead','Who is ultimately responsible?','select',0,[['','No one chosen'],...grown()]],['due','Due date','date'],['day','Which day is it for?','select',0,dayOpts()],['note','Notes','area']]},
 plans:{one:'plan',f:()=>[['title','What is the plan?','text',1],['day','Day','select',0,dayOpts().slice(1)],['time','Time','time'],['who','Who is going?','picks'],['note','Notes','area']]},
-expenses:{one:'expense',f:()=>[['what','What was it for?','text',1],['amount','Amount in US dollars','number',1],['paidBy','Who paid?','select',1,[['','Choose a person'],...grown()]],['date','Date','date'],['category','Category','select',0,['','Cruise fare','Flights','Hotel','Ground transport','Excursions','Food and drink','Onboard','Other'].map(x=>[x,x||'None'])],['claim',(payer()?name(payer()):'Someone')+' will reimburse this','check'],['paidOn','Date reimbursed, if it has been','date'],['note','Notes','area']]},
+expenses:{one:'expense',f:()=>[['what','What was it for?','text',1],['amount','Amount in US dollars','number',1],['paidBy','Who paid?','select',1,[['','Choose a person'],...grown()]],['date','Date','date'],['category','Category','select',0,['','Cruise fare','Flights','Hotel','Ground transport','Excursions','Food and drink','Group supplies','Onboard','Other'].map(x=>[x,x||'None'])],['claim',(payer()?name(payer()):'Someone')+' will reimburse this','check'],['paidOn','Date reimbursed, if it has been','date'],['note','Notes','area']]},
 travel:{one:'travel',f:()=>[['who','Who is this for?','picks'],['way','Part of the trip','select',0,Object.entries(WAY)],['type','Type','select',0,['Flight','Drive','Train','Transfer','Hotel','Cruise'].map(x=>[x,x])],['from','From','text'],['to','To, or hotel name','text'],['date','Date','date'],['leaves','Leaves at','time'],['arrives','Arrives at','time'],['number','Airline and flight number','text'],['code','Reservation number','text'],['booked','This is booked or arranged','check'],['note','Notes','area']]},
 wishes:{one:'wish',f:()=>[['text','What are you hoping for?','area',1],['from','Whose wish is it? (optional)','select',0,[['','No name'],...ppl()]]]},
+supplies:{one:'item',f:()=>[['item','What is it?','text',1],['qty','How much do we need?','text'],['buyer','Who is buying it?','select',0,[['','Not decided yet'],...grown()]],['note','Notes for each other, such as size, brand or where to buy','area'],['bought','This is bought','check']]},
+bought:{one:'purchase',title:'Bought it',f:()=>[['paidBy','Who paid?','select',1,[['','Choose a person'],...grown()]],['amount','Amount in US dollars (leave blank to add it later)','number'],['date','Date','date'],['claim',(payer()?name(payer()):'Someone')+' will reimburse this','check']]},
 votes:{one:'upvote',title:'Upvote this wish',f:()=>[['who','Who wants this too? Untick a name to take it back.','picks']]},
 people:{one:'person',f:()=>[['name','Name','text',1],['group','Household','text'],['child','This is a child, so leave them out of to-dos and payments','check'],['note','Notes','area']]},
 days:{one:'day',f:()=>[['title','Place or title','text',1],['date','Date','date',1],['arrive','Arrive','time'],['depart','Depart','time'],['note','Notes','area']]}
 };
-const NEW={todos:()=>({day:view==='days'&&day?day:'before'}),plans:()=>({day}),expenses:()=>({date:today(),claim:true}),travel:()=>({way:'there',type:'Flight'}),people:()=>({}),wishes:()=>({}),days:()=>({})};
+const NEW={todos:()=>({day:view==='days'&&day?day:'before'}),plans:()=>({day}),expenses:()=>({date:today(),claim:true}),travel:()=>({way:'there',type:'Flight'}),people:()=>({}),wishes:()=>({}),supplies:()=>({}),days:()=>({})};
 const field=([k,l,t,req,opts],v)=>{const x=v[k],a=`id="f-${k}" name="${k}" ${req?'required':''}`;
  if(t==='picks')return `<fieldset><legend>${esc(l)}</legend><div class="picks"><label><input type="checkbox" id="all-${k}" data-all="${k}" ${(opts||ppl()).every(([id])=>(x||[]).includes(id))?'checked':''}>${opts?'All adults':'Everyone'}</label>${(opts||ppl()).map(([id,n])=>`<label><input type="checkbox" name="${k}" value="${esc(id)}" ${(x||[]).includes(id)?'checked':''}>${esc(n)}</label>`).join('')}</div></fieldset>`;
  if(t==='check')return `<div class="picks" style="margin-top:14px"><label><input type="checkbox" ${a} ${x?'checked':''}>${esc(l)}</label></div>`;
@@ -229,8 +239,8 @@ const field=([k,l,t,req,opts],v)=>{const x=v[k],a=`id="f-${k}" name="${k}" ${req
 function openForm(kind,id,vals){
  const v=vals||(id?D[kind][id]:NEW[kind]());if(!v)return;
  form={kind,id:id||null};
- const keep=['people','days','votes'].includes(kind)&&id;if(kind==='votes')form.had=v.who;
- $('dlg').innerHTML=`<form id="frm"><h2 id="dt" style="font-size:26px">${F[kind].title||`${id?'Edit':'Add'} ${id||kind==='travel'?'':/^[aeiou]/.test(F[kind].one)?'an ':'a '}${F[kind].one}`}</h2>${kind==='votes'?`<p class="sub" style="margin-top:8px">${esc(D.wishes[id]?.text)}</p>`:''}${F[kind].f().map(f=>field(f,v)).join('')}<div class="acts"><button class="b">Save</button><button type="button" class="g" data-close>Cancel</button>${id&&!keep?'<button type="button" class="e" data-del>Delete</button>':''}</div></form>`;
+ const keep=['people','days','votes','bought'].includes(kind)&&id;if(kind==='votes')form.had=v.who;
+ $('dlg').innerHTML=`<form id="frm"><h2 id="dt" style="font-size:26px">${F[kind].title||`${id?'Edit':'Add'} ${id||kind==='travel'?'':/^[aeiou]/.test(F[kind].one)?'an ':'a '}${F[kind].one}`}</h2>${kind==='votes'||kind==='bought'?`<p class="sub" style="margin-top:8px">${esc(kind==='votes'?D.wishes[id]?.text:[D.supplies[id]?.item,D.supplies[id]?.qty].filter(Boolean).join(', '))}</p>`:''}${F[kind].f().map(f=>field(f,v)).join('')}<div class="acts"><button class="b">Save</button><button type="button" class="g" data-close>Cancel</button>${id&&!keep?'<button type="button" class="e" data-del>Delete</button>':''}</div></form>`;
  if(!$('dlg').open)$('dlg').showModal()}
 function readForm(){const o={},fm=$('frm');for(const [k,,t] of F[form.kind].f()){
  if(t==='picks')o[k]=[...fm.querySelectorAll(`[name="${k}"]:checked`)].map(e=>e.value);
@@ -261,11 +271,12 @@ const goDay=id=>{day=id;view='days';if(location.hash==='#'+PRE+'day-'+id)draw();
 // ---- events ----
 addEventListener('hashchange',route);
 document.addEventListener('click',async ev=>{
- const t=ev.target.closest('[data-port],[data-day],[data-add],[data-edit],[data-shown],[data-vote],[data-settle],[data-close],[data-del]');if(!t)return;const d=t.dataset;
+ const t=ev.target.closest('[data-port],[data-day],[data-add],[data-edit],[data-shown],[data-vote],[data-buy],[data-settle],[data-close],[data-del]');if(!t)return;const d=t.dataset;
  if(d.port){const x=days().find(y=>y.port===d.port);if(x)goDay(x.id)}
  else if(d.day)goDay(d.day);
  else if(d.add)openForm(d.add);
  else if(d.edit)openForm(d.edit,d.id);
+ else if(d.buy)openForm('bought',d.buy,{paidBy:D.supplies[d.buy]?.buyer,date:today(),claim:true});
  else if(d.vote)openForm('votes',d.vote,{who:voters(D.wishes[d.vote]||{})});
  else if(d.shown){shown=d.shown;draw()}
  else if('close' in d)closeForm();
@@ -289,6 +300,10 @@ $('dlg').addEventListener('change',e=>{const t=e.target,k=t.dataset.all||t.name,
  const n=t===lead?'assignees':k,all=$('all-'+n);if(all)all.checked=boxes(n).every(b=>b.checked)});
 $('dlg').addEventListener('close',()=>{form=null});
 $('dlg').addEventListener('submit',async e=>{e.preventDefault();const {kind,id,had}=form,o=readForm(),btn=e.target.querySelector('.b');btn.disabled=true;
+// buying something marks it bought and, once there is an amount, adds the matching expense
+ if(kind==='bought'){const x=D.supplies[id],eid='buy-'+id.slice(0,60),cost=o.amount!=='';
+  if(await save(async()=>{if(cost)await db.doc('expenses/'+eid).set({what:x.item+(x.qty?' ('+x.qty+')':''),amount:o.amount,paidBy:o.paidBy,date:o.date,category:'Group supplies',claim:o.claim,paidOn:'',note:''});
+   await db.doc('supplies/'+id).update({bought:true,buyer:o.paidBy,...(cost?{expense:eid}:{})})},cost?'Saved, and added to Spending.':'Marked as bought.'))closeForm();else btn.disabled=false;return}
  if(kind==='votes'){const ch={};people().forEach(p=>{const on=o.who.includes(p.id);if(on!==had.includes(p.id))ch['v_'+p.id]=on});
   if(!Object.keys(ch).length||await save(()=>db.doc('wishes/'+id).update(ch),'Saved.'))closeForm();else btn.disabled=false;return}
  if(kind==='people'&&!id)o.order=people().length+1;
