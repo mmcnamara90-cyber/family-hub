@@ -31,7 +31,7 @@ header svg{position:absolute;right:max(0px,calc(50% - 560px));top:0;height:300px
 .soft{background:var(--sun);color:#06303a;text-align:center;padding:8px 16px;font-weight:500}
 .fb{background:var(--panel)}.fb>div{max-width:1240px;margin:auto;padding:16px 20px}
 .fb form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:end}.fb label{margin:0}.fb textarea{background:var(--bg);resize:vertical}
-.fb .sub{font-size:15px;margin-top:8px}.fb summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:12px}.fb[hidden],.soft[hidden]{display:none}
+.fb .sub{font-size:15px;margin-top:8px}.fb summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:12px}.fb[hidden],.soft[hidden],.locked .fb,.locked nav{display:none}.gatef{max-width:460px;padding-top:14px}
 nav{display:flex;overflow-x:auto;gap:4px;max-width:1240px;margin:auto;padding:10px 16px}
 nav a{flex:none;padding:10px 16px;min-height:44px;border-radius:22px;color:inherit;text-decoration:none;font-weight:600}
 nav a[aria-current=page]{background:var(--btn);color:var(--btnink)}
@@ -137,7 +137,7 @@ const openSort=a=>a.sort(by('due','title'));
 const doneSort=a=>a.sort((x,y)=>(y.doneOn||'').localeCompare(x.doneOn||''));
 const legText=l=>[l.from,l.to].filter(Boolean).join(' to ')||l.type;
 const todoTag=l=>l.booked?'':` <span class="tag">${l.type==='Drive'?'Not arranged yet':'Not booked yet'}</span>`;
-const legRow=l=>`<li class="row"><div><h4>${esc(l.type)}: ${esc(legText(l))} ${todoTag(l)}</h4><p class="sub">${esc([names(l.who),fmt(l.date)||'Date to come',clock(l.leaves)&&'leaves '+clock(l.leaves),clock(l.arrives)&&'arrives '+clock(l.arrives),l.number].filter(Boolean).join(' · '))}</p>${l.note?`<p class="sub">${esc(l.note)}</p>`:''}</div>${ed('travel',l.id,legText(l))}</li>`;
+const legRow=l=>`<li class="row"><div><h4>${esc(l.type)}: ${esc(legText(l))} ${todoTag(l)}</h4><p class="sub">${esc([names(l.who),fmt(l.date)||'Date to come',clock(l.leaves)&&'leaves '+clock(l.leaves),clock(l.arrives)&&'arrives '+clock(l.arrives),l.number,l.code&&'Reservation '+l.code].filter(Boolean).join(' · '))}</p>${l.note?`<p class="sub">${esc(l.note)}</p>`:''}</div>${ed('travel',l.id,legText(l))}</li>`;
 const WAY={there:'Getting there',home:'Getting home',during:'During the trip'};
 
 // ---- feedback: text and date only, never who sent it ----
@@ -185,10 +185,10 @@ travel(){
  return `<div class="top"><h2>Travel</h2>${add('travel','Add travel')}</div>
  <table class="stack"><thead><tr><th>Who</th><th>Getting there</th><th>Getting home</th></tr></thead><tbody>${people().map(p=>`<tr><td data-l="Who"><b>${esc(p.name)}</b></td><td data-l="Getting there">${cell(p,'there')}</td><td data-l="Getting home">${cell(p,'home')}</td></tr>`).join('')}</tbody></table>
  ${Object.keys(WAY).map(w=>{const a=ls.filter(l=>l.way===w);return a.length?`<section><h3>${WAY[w]}</h3><ul>${a.map(legRow).join('')}</ul></section>`:''}).join('')}
- <p class="sub gap">Please keep passport numbers and booking codes out of here. Everyone who can open this page can read it.</p>`},
+ <p class="sub gap">Reservation numbers are fine here. Please leave out passport and card numbers, full birth dates and account logins.</p>`},
 family(){
  const g={};people().forEach(p=>(g[p.group||'Everyone else']??=[]).push(p));
- return `<div class="top"><h2>Family</h2>${add('people','Add a person')}</div><div class="fam">${Object.entries(g).map(([n,a])=>`<div><h3>${esc(n)}</h3><ul>${a.map(p=>{const k=list('todos').filter(t=>!t.done&&(t.assignees||[]).includes(p.id)).length;return `<li class="row"><div><h4>${esc(p.name)}</h4><p class="sub">${esc([p.age!=null&&p.age!==''?'Age '+p.age:'',k?k+' open to-do'+(k>1?'s':''):'',p.id===payer()?'Reimburses spending':'',p.note].filter(Boolean).join(' · '))}</p></div>${ed('people',p.id,p.name)}</li>`}).join('')}</ul></div>`).join('')}</div>`}
+ return `<div class="top"><h2>Family</h2>${add('people','Add a person')}</div><div class="fam">${Object.entries(g).map(([n,a])=>`<div><h3>${esc(n)}</h3><ul>${a.map(p=>{const k=list('todos').filter(t=>!t.done&&(t.assignees||[]).includes(p.id)).length;return `<li class="row"><div><h4>${esc(p.name)}</h4><p class="sub">${esc([k?k+' open to-do'+(k>1?'s':''):'',p.id===payer()?'Reimburses spending':'',p.note].filter(Boolean).join(' · '))}</p></div>${ed('people',p.id,p.name)}</li>`}).join('')}</ul></div>`).join('')}</div>${owner&&window.HUB_ADMIN||''}`}
 };
 
 // ---- forms ----
@@ -198,8 +198,8 @@ const F={
 todos:{one:'to-do',f:()=>[['title','What needs doing?','text',1],['assignees','Who is doing it?','picks'],['due','Due date','date'],['day','Which day is it for?','select',0,dayOpts()],['note','Notes','area']]},
 plans:{one:'plan',f:()=>[['title','What is the plan?','text',1],['day','Day','select',0,dayOpts().slice(1)],['time','Time','time'],['who','Who is going?','picks'],['note','Notes','area']]},
 expenses:{one:'expense',f:()=>[['what','What was it for?','text',1],['amount','Amount in US dollars','number',1],['paidBy','Who paid?','select',1,[['','Choose a person'],...ppl()]],['date','Date','date'],['category','Category','select',0,['','Cruise fare','Flights','Hotel','Ground transport','Excursions','Food and drink','Onboard','Other'].map(x=>[x,x||'None'])],['claim',(payer()?name(payer()):'Someone')+' will reimburse this','check'],['paidOn','Date reimbursed, if it has been','date'],['note','Notes','area']]},
-travel:{one:'travel',f:()=>[['who','Who is this for?','picks'],['way','Part of the trip','select',0,Object.entries(WAY)],['type','Type','select',0,['Flight','Drive','Train','Transfer','Hotel'].map(x=>[x,x])],['from','From','text'],['to','To, or hotel name','text'],['date','Date','date'],['leaves','Leaves at','time'],['arrives','Arrives at','time'],['number','Airline and flight number','text'],['booked','This is booked or arranged','check'],['note','Notes','area']]},
-people:{one:'person',f:()=>[['name','Name','text',1],['age','Age','number'],['group','Household','text'],['note','Notes','area']]},
+travel:{one:'travel',f:()=>[['who','Who is this for?','picks'],['way','Part of the trip','select',0,Object.entries(WAY)],['type','Type','select',0,['Flight','Drive','Train','Transfer','Hotel','Cruise'].map(x=>[x,x])],['from','From','text'],['to','To, or hotel name','text'],['date','Date','date'],['leaves','Leaves at','time'],['arrives','Arrives at','time'],['number','Airline and flight number','text'],['code','Reservation number','text'],['booked','This is booked or arranged','check'],['note','Notes','area']]},
+people:{one:'person',f:()=>[['name','Name','text',1],['group','Household','text'],['note','Notes','area']]},
 days:{one:'day',f:()=>[['title','Place or title','text',1],['date','Date','date',1],['arrive','Arrive','time'],['depart','Depart','time'],['note','Notes','area']]}
 };
 const NEW={todos:()=>({day:view==='days'&&day?day:'before'}),plans:()=>({day}),expenses:()=>({date:today(),claim:true}),travel:()=>({way:'there',type:'Flight'}),people:()=>({}),days:()=>({})};
@@ -276,7 +276,7 @@ async function start(keep){
  if(keep.fb)$('fbt').value=keep.fb;
  drawFb();route();
  const say=t=>{$('msg').innerHTML=t?'<p class="note"></p>':'';if(t)$('msg').firstChild.textContent=t};
- const timer=setTimeout(()=>say('The trip details are taking a while to load. Check your connection.'),10000);
+ const timer=setTimeout(()=>window.HUB_GATE||say('The trip details are taking a while to load. Check your connection.'),10000);
  const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
  if(!d){clearTimeout(timer);$('fbt').disabled=$('fbb').disabled=true;$('view').textContent='';say('Open the full private link you were sent to see the trip. If you do not have it, ask the trip organizer.');return}
  db=d;try{canWrite=(await u?.can('data.write'))??null;owner=(await u?.isOwner())??false}catch{}
