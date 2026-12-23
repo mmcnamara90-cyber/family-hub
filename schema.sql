@@ -18,7 +18,7 @@ alter table hub.history enable row level security;
 create function hub.changed() returns trigger language plpgsql set search_path = '' as $$
 begin
   if tg_op <> 'INSERT' then insert into hub.history (c, i, d, op) values (old.c, old.i, old.d, tg_op); end if;
-  update hub.state set version = version + 1;
+  update hub.state set version = version + 1 where one;
   return null;
 end $$;
 create trigger docs_changed after insert or update or delete on hub.docs for each row execute function hub.changed();
