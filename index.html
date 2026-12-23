@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Family trip hub</title>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://zmkbjjgscesskcfwbdlp.supabase.co; base-uri 'none'; form-action 'none'">
+<script src="store.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Paytone+One&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#04222b);--ink:light-dark(#06303a,#e9f6f6);--soft:light-dark(#46656d,#a5c4c9);
+--sea:light-dark(#0b8a9e,#073a47);--land:light-dark(#ff9176,#b04a31);--landink:light-dark(#06303a,#fff);
+--panel:light-dark(#e3f5f6,#0a3440);--line:light-dark(#b9dade,#1d505d);--sun:#ffd23f;
+--btn:light-dark(#06303a,#ffd23f);--btnink:light-dark(#fff,#06303a);--late:light-dark(#b3261e,#ffb1a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Paytone One",Figtree,system-ui,sans-serif;font-weight:400;line-height:1.08;margin:0}
+h2{font-size:32px}h3{font-size:18px;margin:0;line-height:1.3}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+header{position:relative;height:300px;background:var(--sea);overflow:hidden;color:var(--landink)}
+header svg{position:absolute;right:max(0px,calc(50% - 560px));top:0;height:300px;width:160px;overflow:visible}
+.land{fill:var(--land)}.isle{fill:var(--land)}
+.route{fill:none;stroke:var(--sun);stroke-width:3;stroke-dasharray:1 7;stroke-linecap:round}
+.port{cursor:pointer}.port circle{fill:var(--sun);stroke:#06303a;stroke-width:2.5}
+.port text{font:600 19px Figtree,system-ui,sans-serif;fill:#fff;stroke:var(--sea);stroke-width:5;paint-order:stroke}.port .on{fill:var(--landink);stroke:none}
+.hero{position:relative;max-width:1240px;margin:auto;padding:26px 20px;pointer-events:none}
+.hero h1{font-size:clamp(32px,5vw,46px);max-width:10ch}
+.hero p{margin-top:12px;max-width:21ch;font-weight:500}.hero b{font-size:20px}
+.soft{background:var(--sun);color:#06303a;text-align:center;padding:8px 16px;font-weight:500}
+.fb{background:var(--panel)}.fb>div{max-width:1240px;margin:auto;padding:16px 20px}
+.fb form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:end}.fb label{margin:0}.fb textarea{background:var(--bg);resize:vertical}
+.fb .sub{font-size:15px;margin-top:8px}.fb summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:12px}.fb[hidden],.soft[hidden]{display:none}
+nav{display:flex;overflow-x:auto;gap:4px;max-width:1240px;margin:auto;padding:10px 16px}
+nav a{flex:none;padding:10px 16px;min-height:44px;border-radius:22px;color:inherit;text-decoration:none;font-weight:600}
+nav a[aria-current=page]{background:var(--btn);color:var(--btnink)}
+main{max-width:1240px;margin:auto;padding:14px 20px 90px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:10px 0 18px}
+.b{background:var(--btn);color:var(--btnink);border:0;border-radius:22px;padding:10px 18px;min-height:44px;font-weight:600}
+.g{background:none;border:1.5px solid var(--line);border-radius:22px;padding:8px 14px;min-height:44px;font-weight:600}
+.g[aria-pressed=true]{background:var(--panel);border-color:var(--ink)}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(122px,1fr);gap:8px;overflow-x:auto;padding:4px 4px 12px;margin:0 -4px}
+.strip button{text-align:start;background:var(--panel);border:0;border-radius:14px;padding:12px;min-height:122px;display:flex;flex-direction:column;gap:3px}
+.strip b{line-height:1.2}.strip span{font-size:14px;color:var(--soft)}.strip .n{margin-top:auto}
+.strip [aria-pressed=true]{background:var(--btn);color:var(--btnink)}.strip [aria-pressed=true] span{color:inherit}
+.solo{margin-top:20px;max-width:820px}.solo h2{margin-bottom:18px}.day{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:36px;margin-top:20px}
+section+section,.sum+section,table+section,.gap{margin-top:30px}
+.sub{color:var(--soft)}
+ul{list-style:none;margin:0;padding:0}
+.row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.row>div{flex:1}.row .sub{font-size:15px;overflow-wrap:anywhere}
+.row input[type=checkbox]{flex:none;width:26px;height:26px;margin:0;accent-color:var(--sea)}
+.ck{display:grid;place-items:center;width:44px;height:44px;margin:-9px -6px -9px -9px;flex:none}
+.done h4{text-decoration:line-through;color:var(--soft)}h4{margin:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.e{background:none;border:0;min-height:44px;min-width:44px;margin:-9px 0;padding:0 6px;text-decoration:underline;text-underline-offset:3px;font-weight:600;color:var(--soft)}
+.late{color:var(--late);font-weight:700}
+.tag{display:inline-block;background:var(--panel);border-radius:10px;padding:1px 9px;font-size:14px;font-weight:600}
+.sum{display:flex;flex-wrap:wrap;gap:10px 48px;background:var(--panel);border-radius:18px;padding:20px 24px}
+.sum b{display:block;font:400 34px/1.1 "Paytone One",Figtree,sans-serif}
+table{width:100%;border-collapse:collapse}th{text-align:start;font-size:14px;color:var(--soft)}td,th{padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}thead th{border:0}
+.fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px}
+.note{background:var(--sun);color:#06303a;border-radius:14px;padding:12px 16px;margin-bottom:16px}
+dialog{border:0;border-radius:20px;padding:24px;width:min(520px,calc(100vw - 24px));max-height:90vh;overflow:auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#04222bb0}
+label,fieldset{display:block;margin:14px 0 0;border:0;padding:0;font-weight:600}legend{padding:0}
+label>input,label>select,label>textarea{display:block;width:100%;margin-top:4px;padding:10px 12px;min-height:46px;font-size:16px;font-weight:400;background:var(--panel);border:1.5px solid var(--line);border-radius:10px}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.picks label{margin:0;display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:22px;padding:8px 14px;min-height:44px;font-weight:500}
+.picks label:has(:checked){background:var(--sun);color:#06303a}.picks input{width:18px;height:18px;margin:0;min-height:0;accent-color:#06303a}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.acts .e{margin:0 0 0 auto}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);border-radius:24px;padding:6px 20px;display:flex;gap:14px;align-items:center;min-height:48px;width:max-content;max-width:calc(100vw - 24px)}
+#toast[hidden]{display:none}#toast button{background:none;border:0;text-decoration:underline;font-weight:700;min-height:44px}
+@media(max-width:760px){.day{grid-template-columns:minmax(0,1fr);gap:28px}.strip{grid-auto-columns:138px}header,header svg{height:270px}header svg{width:144px;right:0}.fb form{grid-template-columns:minmax(0,1fr)}.hero p{max-width:17ch}h2{font-size:28px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}}
+</style></head><body>
+<p class="soft" id="soft">This is a soft launch, not the official version. We're taking feedback through December 31.</p>
+<header>
+<svg viewBox="0 0 224 420" aria-label="Route map">
+<path class="land" d="M-4000-50V276H-60L-30 280 0 274 14 300 22 326 38 372 50 386 66 378 70 350 60 310 44 280 42 258 54 226 88 204 114 180 138 170 158 152 146 116 166 82 180 60 188 38 222 26 260-50Z"/>
+<path class="isle" d="M88 350l22-6 6 5-24 6zM126 346l14 6-4 24-8-6zM98 390l16-4 8 26-14 10zM152 376l5 2 4 24-6-4z"/>
+<path class="route" d="M190 40C196 110 190 150 160 186 110 244 66 270 68 313Q90 350 114 368L126 390C176 330 226 150 190 40"/>
+<g class="port" data-port="cape" tabindex="0" role="button"><circle cx="190" cy="40" r="8"/><text class="on" x="174" y="32" text-anchor="end">Cape Liberty</text></g>
+<g class="port" data-port="canaveral" tabindex="0" role="button"><circle cx="68" cy="313" r="8"/><text x="84" y="308">Port Canaveral</text></g>
+<g class="port" data-port="coco" tabindex="0" role="button"><circle cx="114" cy="368" r="8"/><text x="132" y="366">CocoCay</text></g>
+<g class="port" data-port="nassau" tabindex="0" role="button"><circle cx="126" cy="391" r="8"/><text x="143" y="402">Nassau</text></g>
+</svg>
+<div class="hero"><h1 id="ttl">Family cruise hub</h1><p id="cd"></p></div>
+</header>
+<section class="fb" id="fb" aria-label="Feedback"><div>
+<form id="fbf"><label for="fbt">What feedback would you like to see this hub incorporate? How can we improve it to meet everyone's needs?<textarea id="fbt" rows="2" maxlength="4000" required placeholder="For example: show flight times on each day"></textarea></label><button class="b" id="fbb">Send feedback</button></form>
+<p class="sub" id="fbn">Write it as an instruction, in your own words. The trip organizer and Claude will go through every note. Your name isn't saved with it.</p>
+<details id="fbl" hidden><summary></summary><ul></ul></details></div></section>
+<nav aria-label="Sections"><a data-v="days" href="#days">Days</a><a data-v="todos" href="#todos">To-dos</a><a data-v="spending" href="#spending">Spending</a><a data-v="travel" href="#travel">Travel</a><a data-v="family" href="#family">Family</a></nav>
+<main><div id="msg" role="status"></div><div id="view"><p class="sub">Loading the trip…</p></div></main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),
+esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLS=['people','days','todos','plans','expenses','travel','settings'];
+const D={},ready={};COLS.forEach(c=>D[c]={});
+const PRE=window.HUB_PRE||'';document.querySelectorAll('nav a').forEach(a=>a.href='#'+PRE+a.dataset.v);
+let db=null,canWrite=null,view='days',day=null,who='',shown='open',form=null,toastT=0;
+try{who=localStorage.getItem('who')||''}catch{}
+
+// ---- dates and money ----
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const date=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const fmt=(s,o={weekday:'short',month:'short',day:'numeric'})=>{const d=date(s);return d?d.toLocaleDateString('en-US',o):''};
+const clock=t=>{const m=/^(\d\d):(\d\d)$/.exec(t||'');return m?((m[1]%12)||12)+':'+m[2]+(m[1]<12?' am':' pm'):''};
+const usd=n=>(Number(n)||0).toLocaleString('en-US',{style:'currency',currency:'USD'});
+const cents=n=>Math.round((Number(n)||0)*100);
+
+// ---- reading what is stored ----
+const list=c=>Object.entries(D[c]).map(([id,x])=>({...x,id}));
+const by=(...ks)=>(a,b)=>{for(const k of ks){const x=a[k]||'\uffff',y=b[k]||'\uffff';if(x<y)return -1;if(x>y)return 1}return 0};
+const people=()=>list('people').sort((a,b)=>(a.order??99)-(b.order??99));
+const name=id=>D.people[id]?.name||'Someone';
+const names=ids=>(ids||[]).map(name).join(', ');
+const days=()=>list('days').sort(by('date'));
+const trip=()=>D.settings.trip||{};
+const payer=()=>trip().reimburser;
+const dayName=id=>id==='before'?'Before we go':D.days[id]?fmt(D.days[id].date)+', '+D.days[id].title:'';
+const hours=d=>[d.arrive&&'Arrive '+clock(d.arrive),d.depart&&'Depart '+clock(d.depart)].filter(Boolean).join(' · ');
+const todosFor=id=>list('todos').filter(t=>(t.day||'before')===id);
+
+// ---- pieces ----
+const ed=(kind,id,label)=>canWrite===false?'':`<button class="e" id="e-${esc(id)}" data-edit="${kind}" data-id="${esc(id)}" aria-label="Edit ${esc(label)}">Edit</button>`;
+const add=(kind,text,cls='b',extra='')=>canWrite===false?'':`<button class="${cls}" data-add="${kind}" ${extra}>${text}</button>`;
+const todoRow=(t,tag)=>{const late=!t.done&&t.due&&t.due<today();
+ return `<li class="row ${t.done?'done':''}"><label class="ck"><input type="checkbox" id="t-${esc(t.id)}" data-tick="${esc(t.id)}" ${t.done?'checked':''} ${canWrite===false?'disabled':''} aria-label="${esc(t.title)}"></label><div><h4>${esc(t.title)}</h4>
+ <p class="sub">${(t.assignees||[]).length?esc(names(t.assignees)):'Not assigned'}${t.done?(t.doneOn?' · Done '+fmt(t.doneOn):''):t.due?` · <span class="${late?'late':''}">${late?'Overdue, was due':'Due'} ${fmt(t.due)}</span>`:' · No due date'}${tag?' · '+esc(dayName(t.day||'before')):''}</p>${t.note?`<p class="sub">${esc(t.note)}</p>`:''}</div>${ed('todos',t.id,t.title)}</li>`};
+const openSort=a=>a.sort(by('due','title'));
+const doneSort=a=>a.sort((x,y)=>(y.doneOn||'').localeCompare(x.doneOn||''));
+const legText=l=>[l.from,l.to].filter(Boolean).join(' to ')||l.type;
+const todoTag=l=>l.booked?'':` <span class="tag">${l.type==='Drive'?'Not arranged yet':'Not booked yet'}</span>`;
+const legRow=l=>`<li class="row"><div><h4>${esc(l.type)}: ${esc(legText(l))} ${todoTag(l)}</h4><p class="sub">${esc([names(l.who),fmt(l.date)||'Date to come',clock(l.leaves)&&'leaves '+clock(l.leaves),clock(l.arrives)&&'arrives '+clock(l.arrives),l.number].filter(Boolean).join(' · '))}</p>${l.note?`<p class="sub">${esc(l.note)}</p>`:''}</div>${ed('travel',l.id,legText(l))}</li>`;
+const WAY={there:'Getting there',home:'Getting home',during:'During the trip'};
+
+// ---- feedback: text and date only, never who sent it ----
+const FB_END='2026-12-31';let owner=false,notes=[];
+function drawFb(){
+ const over=today()>FB_END;$('soft').hidden=over;$('fb').hidden=over&&!owner;$('fbf').hidden=over;$('fbn').hidden=over;
+ if(canWrite===false){$('fbt').disabled=$('fbb').disabled=true;$('fbn').textContent='To send feedback here, ask the trip organizer for the link.'}
+ $('fbl').hidden=!owner;if(!owner)return;
+ const open=notes.filter(n=>!n.handled).length;
+ $('fbl').firstChild.textContent='Feedback received ('+open+' new), shown only to you';
+ $('fbl').lastChild.innerHTML=notes.length?notes.map(n=>`<li class="row ${n.handled?'done':''}"><label class="ck"><input type="checkbox" id="n-${esc(n.id)}" data-note="${esc(n.id)}" ${n.handled?'checked':''} aria-label="Handled"></label><div><h4 style="white-space:pre-wrap">${esc(n.text)}</h4><p class="sub">${n.handled?'Handled':'Not handled yet'} · ${fmt(n.date)}</p></div></li>`).join(''):'<li class="row sub">Nothing yet.</li>'}
+
+// ---- the five views ----
+const V={
+days(){
+ const ds=days(),all=[{id:'before',title:'Before we go'},...ds];
+ if(!day||!all.some(d=>d.id===day))day=(ds.find(d=>d.date===today())||all[0]).id;
+ const d=all.find(x=>x.id===day),ts=todosFor(day),op=openSort(ts.filter(t=>!t.done)),dn=doneSort(ts.filter(t=>t.done));
+ const plans=list('plans').filter(p=>p.day===day).sort(by('time','title')),legs=list('travel').filter(l=>d.date&&l.date===d.date).sort(by('leaves'));
+ const w=d.weather;
+ return `<div class="strip">${all.map(x=>{const n=todosFor(x.id).filter(t=>!t.done).length;return `<button id="d-${esc(x.id)}" data-day="${esc(x.id)}" aria-pressed="${x.id===day}"><span>${x.date?fmt(x.date):'Now to sailing'}</span><b>${esc(x.title)}</b><span class="n">${n?n+' to do':'Nothing open'}</span></button>`}).join('')}</div>
+ <div class="${d.date?'day':'solo'}"><div><h2>${esc(d.title)}</h2>${d.date?`<p style="margin-top:8px"><b>${fmt(d.date,{weekday:'long',month:'long',day:'numeric'})}</b></p><p>${esc(hours(d))}</p>`:''}${d.note?`<p class="sub">${esc(d.note)}</p>`:''}
+ ${d.date?`<p class="sub gap" style="margin-top:12px">${w?`<b>${esc(w.high)}° / ${esc(w.low)}°</b> ${esc(w.sky)}`:'The forecast goes here closer to the trip.'}</p>${ed('days',d.id,d.title)}
+ <section><div class="top"><h3>Plan for the day</h3>${add('plans','Add a plan','g')}</div>${plans.length?`<ul>${plans.map(p=>`<li class="row"><div><h4>${p.time?clock(p.time)+' · ':''}${esc(p.title)}</h4><p class="sub">${esc([names(p.who),p.note].filter(Boolean).join(' · '))}</p></div>${ed('plans',p.id,p.title)}</li>`).join('')}</ul>`:'<p class="sub">Nothing planned yet. Add dinners, shows or excursions here.</p>'}</section>
+ ${legs.length?`<section><h3>Travel this day</h3><ul>${legs.map(legRow).join('')}</ul></section>`:''}`:''}</div>
+ <div><div class="top" style="margin-top:0"><h3>To do</h3>${add('todos','Add a to-do')}</div>${op.length?`<ul>${op.map(t=>todoRow(t)).join('')}</ul>`:'<p class="sub">Nothing open for this day.</p>'}
+ ${dn.length?`<section><h3>Completed</h3><ul>${dn.map(t=>todoRow(t)).join('')}</ul></section>`:''}</div></div>
+ ${add('days','Add a day','g gap')}`},
+todos(){
+ const mine=list('todos').filter(t=>!who||(who==='none'?!(t.assignees||[]).length:(t.assignees||[]).includes(who)));
+ const op=openSort(mine.filter(t=>!t.done)),dn=doneSort(mine.filter(t=>t.done)),cur=shown==='open'?op:dn;
+ return `<div class="top"><h2>To-dos</h2>${add('todos','Add a to-do')}</div><div class="top" style="justify-content:flex-start"><button class="g" id="s-open" data-shown="open" aria-pressed="${shown==='open'}">Open (${op.length})</button><button class="g" id="s-done" data-shown="done" aria-pressed="${shown==='done'}">Completed (${dn.length})</button>
+ <select class="g" id="who" aria-label="Show to-dos for"><option value="">Everyone</option><option value="none" ${who==='none'?'selected':''}>Not assigned</option>${people().map(p=>`<option value="${esc(p.id)}" ${who===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+ ${cur.length?`<ul>${cur.map(t=>todoRow(t,1)).join('')}</ul>`:`<p class="sub">${shown==='open'?'Nothing open here.':'Nothing completed yet.'}</p>`}`},
+spending(){
+ const es=list('expenses').sort((a,b)=>(b.date||'').localeCompare(a.date||'')),r=payer(),rn=r?name(r):'The reimburser';
+ const due=es.filter(e=>e.claim&&!e.paidOn&&e.paidBy!==r),tot=a=>a.reduce((s,e)=>s+cents(e.amount),0)/100;
+ const owed={};due.forEach(e=>(owed[e.paidBy]??=[]).push(e));
+ return `<div class="top"><h2>Spending</h2>${add('expenses','Add an expense')}</div>
+ <div class="sum"><p><b>${usd(tot(due))}</b>${esc(rn)} still to reimburse</p><p><b>${usd(tot(es.filter(e=>e.claim&&e.paidOn)))}</b>Reimbursed</p><p><b>${usd(tot(es))}</b>Spent in total</p></div>
+ ${due.length?`<section><h3>${esc(rn)} owes</h3><ul>${Object.entries(owed).map(([p,a])=>`<li class="row"><div><h4>${esc(name(p))}: ${usd(tot(a))}</h4><p class="sub">${a.length} ${a.length===1?'expense':'expenses'}</p></div>${canWrite===false?'':`<button class="g" data-settle="${esc(p)}">Mark all reimbursed</button>`}</li>`).join('')}</ul></section>`:''}
+ <section><h3>All expenses</h3>${es.length?`<table class="stack"><thead><tr><th>Date</th><th>What</th><th>Paid by</th><th>Amount</th><th>Reimbursed</th><th></th></tr></thead><tbody>${es.map(e=>`<tr><td data-l="Date">${fmt(e.date,{month:'short',day:'numeric'})}</td><td data-l="What"><b>${esc(e.what)}</b>${e.category?`<br><span class="sub">${esc(e.category)}</span>`:''}${e.note?`<br><span class="sub">${esc(e.note)}</span>`:''}</td><td data-l="Paid by">${esc(name(e.paidBy))}</td><td data-l="Amount">${usd(e.amount)}</td><td data-l="Reimbursed">${!e.claim||e.paidBy===r?'Not needed':e.paidOn?'Yes, '+fmt(e.paidOn,{month:'short',day:'numeric'}):'Not yet'}</td><td data-l="">${ed('expenses',e.id,e.what)}</td></tr>`).join('')}</tbody></table>`:'<p class="sub">No expenses yet. Add what each person pays for, and this page totals what they are owed.</p>'}</section>`},
+travel(){
+ const ls=list('travel').sort(by('date','leaves')),cell=(p,w)=>{const a=ls.filter(l=>l.way===w&&(l.who||[]).includes(p.id));return a.length?a.map(l=>esc(legText(l))+(l.date?', '+fmt(l.date):'')+todoTag(l)).join('<br>'):'<span class="sub">Nothing added</span>'};
+ return `<div class="top"><h2>Travel</h2>${add('travel','Add travel')}</div>
+ <table class="stack"><thead><tr><th>Who</th><th>Getting there</th><th>Getting home</th></tr></thead><tbody>${people().map(p=>`<tr><td data-l="Who"><b>${esc(p.name)}</b></td><td data-l="Getting there">${cell(p,'there')}</td><td data-l="Getting home">${cell(p,'home')}</td></tr>`).join('')}</tbody></table>
+ ${Object.keys(WAY).map(w=>{const a=ls.filter(l=>l.way===w);return a.length?`<section><h3>${WAY[w]}</h3><ul>${a.map(legRow).join('')}</ul></section>`:''}).join('')}
+ <p class="sub gap">Please keep passport numbers and booking codes out of here. Everyone who can open this page can read it.</p>`},
+family(){
+ const g={};people().forEach(p=>(g[p.group||'Everyone else']??=[]).push(p));
+ return `<div class="top"><h2>Family</h2>${add('people','Add a person')}</div><div class="fam">${Object.entries(g).map(([n,a])=>`<div><h3>${esc(n)}</h3><ul>${a.map(p=>{const k=list('todos').filter(t=>!t.done&&(t.assignees||[]).includes(p.id)).length;return `<li class="row"><div><h4>${esc(p.name)}</h4><p class="sub">${esc([p.age!=null&&p.age!==''?'Age '+p.age:'',k?k+' open to-do'+(k>1?'s':''):'',p.id===payer()?'Reimburses spending':'',p.note].filter(Boolean).join(' · '))}</p></div>${ed('people',p.id,p.name)}</li>`}).join('')}</ul></div>`).join('')}</div>`}
+};
+
+// ---- forms ----
+const dayOpts=()=>[['before','Before we go'],...days().map(d=>[d.id,fmt(d.date)+', '+d.title])];
+const ppl=()=>people().map(p=>[p.id,p.name]);
+const F={
+todos:{one:'to-do',f:()=>[['title','What needs doing?','text',1],['assignees','Who is doing it?','picks'],['due','Due date','date'],['day','Which day is it for?','select',0,dayOpts()],['note','Notes','area']]},
+plans:{one:'plan',f:()=>[['title','What is the plan?','text',1],['day','Day','select',0,dayOpts().slice(1)],['time','Time','time'],['who','Who is going?','picks'],['note','Notes','area']]},
+expenses:{one:'expense',f:()=>[['what','What was it for?','text',1],['amount','Amount in US dollars','number',1],['paidBy','Who paid?','select',1,[['','Choose a person'],...ppl()]],['date','Date','date'],['category','Category','select',0,['','Cruise fare','Flights','Hotel','Ground transport','Excursions','Food and drink','Onboard','Other'].map(x=>[x,x||'None'])],['claim',(payer()?name(payer()):'Someone')+' will reimburse this','check'],['paidOn','Date reimbursed, if it has been','date'],['note','Notes','area']]},
+travel:{one:'travel',f:()=>[['who','Who is this for?','picks'],['way','Part of the trip','select',0,Object.entries(WAY)],['type','Type','select',0,['Flight','Drive','Train','Transfer','Hotel'].map(x=>[x,x])],['from','From','text'],['to','To, or hotel name','text'],['date','Date','date'],['leaves','Leaves at','time'],['arrives','Arrives at','time'],['number','Airline and flight number','text'],['booked','This is booked or arranged','check'],['note','Notes','area']]},
+people:{one:'person',f:()=>[['name','Name','text',1],['age','Age','number'],['group','Household','text'],['note','Notes','area']]},
+days:{one:'day',f:()=>[['title','Place or title','text',1],['date','Date','date',1],['arrive','Arrive','time'],['depart','Depart','time'],['note','Notes','area']]}
+};
+const NEW={todos:()=>({day:view==='days'&&day?day:'before'}),plans:()=>({day}),expenses:()=>({date:today(),claim:true}),travel:()=>({way:'there',type:'Flight'}),people:()=>({}),days:()=>({})};
+const field=([k,l,t,req,opts],v)=>{const x=v[k],a=`id="f-${k}" name="${k}" ${req?'required':''}`;
+ if(t==='picks')return `<fieldset><legend>${esc(l)}</legend><div class="picks">${ppl().map(([id,n])=>`<label><input type="checkbox" name="${k}" value="${esc(id)}" ${(x||[]).includes(id)?'checked':''}>${esc(n)}</label>`).join('')}</div></fieldset>`;
+ if(t==='check')return `<div class="picks" style="margin-top:14px"><label><input type="checkbox" ${a} ${x?'checked':''}>${esc(l)}</label></div>`;
+ if(t==='select')return `<label>${esc(l)}<select ${a}>${opts.map(([o,n])=>`<option value="${esc(o)}" ${o===(x??'')?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
+ if(t==='area')return `<label>${esc(l)}<textarea ${a} rows="2">${esc(x)}</textarea></label>`;
+ return `<label>${esc(l)}<input ${a} type="${t}" ${t==='number'?`min="0" step="${k==='amount'?'0.01':'1'}" inputmode="decimal"`:''} value="${esc(x)}"></label>`};
+function openForm(kind,id,vals){
+ const v=vals||(id?D[kind][id]:NEW[kind]());if(!v)return;
+ form={kind,id:id||null};
+ const keep=(kind==='people'&&id)||(kind==='days'&&id);
+ $('dlg').innerHTML=`<form id="frm"><h2 id="dt" style="font-size:26px">${id?'Edit':'Add'} ${id||kind==='travel'?'':/^[aeiou]/.test(F[kind].one)?'an ':'a '}${F[kind].one}</h2>${F[kind].f().map(f=>field(f,v)).join('')}<div class="acts"><button class="b">Save</button><button type="button" class="g" data-close>Cancel</button>${id&&!keep?'<button type="button" class="e" data-del>Delete</button>':''}</div></form>`;
+ if(!$('dlg').open)$('dlg').showModal()}
+function readForm(){const o={},fm=$('frm');for(const [k,,t] of F[form.kind].f()){
+ if(t==='picks')o[k]=[...fm.querySelectorAll(`[name="${k}"]:checked`)].map(e=>e.value);
+ else{const e=$('f-'+k);o[k]=t==='check'?e.checked:t==='number'?(e.value===''?'':+e.value):e.value.trim()}}return o}
+const closeForm=()=>{form=null;$('dlg').close()};
+
+// ---- saving ----
+function toast(text,undo){clearTimeout(toastT);$('toast').innerHTML='<span></span>'+(undo?'<button>Undo</button>':'');$('toast').firstChild.textContent=text;if(undo)$('toast').lastChild.onclick=()=>{$('toast').hidden=true;undo()};$('toast').hidden=false;toastT=setTimeout(()=>$('toast').hidden=true,undo?8000:4000)}
+async function save(fn,ok,undo){
+ if(!db){toast('Not connected, so nothing was saved.');return false}
+ try{await fn();if(ok)toast(ok,undo);return true}
+ catch(e){toast(e?.code==='invalid_argument'?'That could not be saved with this link.':e?.code==='quota_exceeded'?'The hub is full, so this was not saved.':'That did not save. Please try again.');draw();return false}}
+
+// ---- drawing ----
+function draw(){
+ const s=trip(),start=days().find(d=>d.port==='cape');
+ $('ttl').textContent=s.ship||'Family cruise hub';
+ if(start){const n=Math.round((date(start.date)-date(today()))/864e5),last=days().at(-1);$('cd').innerHTML=`<b>${n>1?n+' days to go':n===1?'1 day to go':n===0?'Sailing today':'Trip under way'}</b><br>${fmt(start.date,{month:'short',day:'numeric'})} to ${fmt(last.date,{month:'short',day:'numeric'})}`;if(today()>last.date)$('cd').firstChild.textContent='Welcome home'}
+ document.querySelectorAll('nav a').forEach(a=>a.dataset.v===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(!COLS.every(c=>ready[c]))return;
+ const f=document.activeElement?.id,sc=document.querySelector('.strip')?.scrollLeft;
+ $('view').innerHTML=(canWrite===false?'<p class="note">You can look around, but only people with the full link can make changes.</p>':'')+V[view]();
+ if(sc!=null&&document.querySelector('.strip'))document.querySelector('.strip').scrollLeft=sc;
+ if(f&&!form)$(f)?.focus({preventScroll:true})}
+function route(){const h=location.hash.slice(1).replace(PRE,'');if(h.startsWith('day-')){view='days';day=h.slice(4)}else view=V[h]?h:'days';draw()}
+const goDay=id=>{day=id;view='days';if(location.hash==='#'+PRE+'day-'+id)draw();else location.hash=PRE+'day-'+id};
+
+// ---- events ----
+addEventListener('hashchange',route);
+document.addEventListener('click',async ev=>{
+ const t=ev.target.closest('[data-port],[data-day],[data-add],[data-edit],[data-shown],[data-settle],[data-close],[data-del]');if(!t)return;const d=t.dataset;
+ if(d.port){const x=days().find(y=>y.port===d.port);if(x)goDay(x.id)}
+ else if(d.day)goDay(d.day);
+ else if(d.add)openForm(d.add);
+ else if(d.edit)openForm(d.edit,d.id);
+ else if(d.shown){shown=d.shown;draw()}
+ else if('close' in d)closeForm();
+ else if('del' in d){const {kind,id}=form,old=D[kind][id];closeForm();await save(()=>db.doc(kind+'/'+id).delete(),'Deleted.',()=>save(()=>db.doc(kind+'/'+id).set(old),'Put back.'))}
+ else if(d.settle){const a=list('expenses').filter(e=>e.claim&&!e.paidOn&&e.paidBy===d.settle);t.disabled=true;
+  const put=(v)=>async()=>{for(const e of a)await db.doc('expenses/'+e.id).update({paidOn:v})};
+  await save(put(today()),'Marked as reimbursed.',()=>save(put(''),'Undone.'))}});
+document.addEventListener('keydown',e=>{const p=e.target.closest?.('[data-port]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();p.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('fbf').addEventListener('submit',async e=>{e.preventDefault();const text=$('fbt').value.trim();if(!text)return;$('fbb').disabled=true;
+ if(await save(()=>db.collection('feedback').add({text,date:today(),handled:false}),'Thank you. Your feedback was sent.'))$('fbt').value='';$('fbb').disabled=canWrite===false});
+document.addEventListener('change',e=>{const id=e.target.dataset?.tick,nid=e.target.dataset?.note;
+ if(nid){const on=e.target.checked;save(()=>db.doc('feedback/'+nid).update({handled:on})).then(ok=>{if(!ok)drawFb()});return}
+ if(id){const on=e.target.checked,put=v=>()=>db.doc('todos/'+id).update({done:v,doneOn:v?today():''});save(put(on),on?'Completed.':'Moved back to open.',()=>save(put(!on)))}
+ else if(e.target.id==='who'){who=e.target.value;try{localStorage.setItem('who',who)}catch{}draw()}});
+$('dlg').addEventListener('close',()=>{form=null});
+$('dlg').addEventListener('submit',async e=>{e.preventDefault();const {kind,id}=form,o=readForm(),btn=e.target.querySelector('.b');btn.disabled=true;
+ if(kind==='people'&&!id)o.order=people().length+1;
+ if(kind==='todos'&&!id)o.done=false;
+ const ok=await save(()=>id?db.doc(kind+'/'+id).update(o):db.collection(kind).add(o),'Saved.');
+ if(ok)closeForm();else btn.disabled=false});
+
+// ---- start ----
+async function start(keep){
+ if(keep.view&&!location.hash){view=keep.view;day=keep.day}
+ if(keep.shown)shown=keep.shown;
+ if(keep.fb)$('fbt').value=keep.fb;
+ drawFb();route();
+ const say=t=>{$('msg').innerHTML=t?'<p class="note"></p>':'';if(t)$('msg').firstChild.textContent=t};
+ const timer=setTimeout(()=>say('The trip details are taking a while to load. Check your connection.'),10000);
+ const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+ if(!d){clearTimeout(timer);$('fbt').disabled=$('fbb').disabled=true;$('view').textContent='';say('Open the full private link you were sent to see the trip. If you do not have it, ask the trip organizer.');return}
+ db=d;try{canWrite=(await u?.can('data.write'))??null;owner=(await u?.isOwner())??false}catch{}
+ drawFb();
+ if(owner)db.collection('feedback').onSnapshot(s=>{notes=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>(!!a.handled-!!b.handled)||(b.date||'').localeCompare(a.date||''));drawFb()},()=>{});
+ const live=new Set();let pending=keep.form;
+ COLS.forEach(c=>db.collection(c).onSnapshot(s=>{
+  D[c]=Object.fromEntries(s.docs.map(x=>[x.id,x.data()]));
+  if(s.metadata.fromCache&&!s.docs.length)return;
+  ready[c]=1;if(!s.metadata.fromCache)live.add(c);
+  if(live.size===COLS.length){clearTimeout(timer);say('')}
+  draw();
+  if(pending&&COLS.every(x=>ready[x])){const p=pending;pending=null;openForm(p.kind,p.id,p.vals)}
+ },()=>{clearTimeout(timer);say('The trip details could not be loaded. Open the full private link you were sent.')}));
+ window.claude?.hot?.snapshot?.(()=>({view,day,shown,fb:$('fbt').value,form:form&&$('frm')?{...form,vals:readForm()}:null}));
+}
+const hot=window.claude?.hot;
+if(hot?.ready)hot.ready(d=>start(d||{}));else start(hot?.data??{});
+}
+</script></body></html>
