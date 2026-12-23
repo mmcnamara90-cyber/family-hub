@@ -118,10 +118,11 @@ const cents=n=>Math.round((Number(n)||0)*100);
 const list=c=>Object.entries(D[c]).map(([id,x])=>({...x,id}));
 const by=(...ks)=>(a,b)=>{for(const k of ks){const x=a[k]||'\uffff',y=b[k]||'\uffff';if(x<y)return -1;if(x>y)return 1}return 0};
 const people=()=>list('people').sort((a,b)=>(a.order??99)-(b.order??99));
+const adults=()=>people().filter(p=>!p.child); // only adults take to-dos or pay for things
 const name=id=>D.people[id]?.name||'Someone';
 const names=ids=>(ids||[]).length>1&&people().every(p=>ids.includes(p.id))?'Everyone':(ids||[]).map(name).join(', ');
-const whoDoes=t=>{const a=t.assignees||[];if(!t.lead)return a.length?esc(names(a)):'Not assigned';
- const rest=a.filter(x=>x!==t.lead);return `<b>${esc(name(t.lead))}</b> is responsible`+(!rest.length?'':names(a)==='Everyone'?', with everyone helping':', with '+esc(names(rest)))};
+const whoDoes=t=>{const a=t.assignees||[],all=a.length>1&&adults().every(p=>a.includes(p.id));if(!t.lead)return all?'All adults':a.length?esc(names(a)):'Not assigned';
+ const rest=a.filter(x=>x!==t.lead);return `<b>${esc(name(t.lead))}</b> is responsible`+(!rest.length?'':all?', with all adults helping':', with '+esc(names(rest)))};
 const days=()=>list('days').sort(by('date'));
 const trip=()=>D.settings.trip||{};
 const payer=()=>trip().reimburser;
@@ -169,10 +170,11 @@ days(){
  ${dn.length?`<section><h3>Completed</h3><ul>${dn.map(t=>todoRow(t)).join('')}</ul></section>`:''}</div></div>
  ${add('days','Add a day','g gap')}`},
 todos(){
+ if(who&&who!=='none'&&!adults().some(p=>p.id===who))who='';
  const mine=list('todos').filter(t=>!who||(who==='none'?!(t.assignees||[]).length:(t.assignees||[]).includes(who)));
  const op=openSort(mine.filter(t=>!t.done)),dn=doneSort(mine.filter(t=>t.done)),cur=shown==='open'?op:dn;
  return `<div class="top"><h2>To-dos</h2>${add('todos','Add a to-do')}</div><div class="top" style="justify-content:flex-start"><button class="g" id="s-open" data-shown="open" aria-pressed="${shown==='open'}">Open (${op.length})</button><button class="g" id="s-done" data-shown="done" aria-pressed="${shown==='done'}">Completed (${dn.length})</button>
- <select class="g" id="who" aria-label="Show to-dos for"><option value="">Everyone</option><option value="none" ${who==='none'?'selected':''}>Not assigned</option>${people().map(p=>`<option value="${esc(p.id)}" ${who===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+ <select class="g" id="who" aria-label="Show to-dos for"><option value="">Everyone</option><option value="none" ${who==='none'?'selected':''}>Not assigned</option>${adults().map(p=>`<option value="${esc(p.id)}" ${who===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
  ${cur.length?`<ul>${cur.map(t=>todoRow(t,1)).join('')}</ul>`:`<p class="sub">${shown==='open'?'Nothing open here.':'Nothing completed yet.'}</p>`}`},
 spending(){
  const es=list('expenses').sort((a,b)=>(b.date||'').localeCompare(a.date||'')),r=payer(),rn=r?name(r):'The reimburser';
@@ -190,23 +192,23 @@ travel(){
  <p class="sub gap">Reservation numbers are fine here. Please leave out passport and card numbers, full birth dates and account logins.</p>`},
 family(){
  const g={};people().forEach(p=>(g[p.group||'Everyone else']??=[]).push(p));
- return `<div class="top"><h2>Family</h2>${add('people','Add a person')}</div><div class="fam">${Object.entries(g).map(([n,a])=>`<div><h3>${esc(n)}</h3><ul>${a.map(p=>{const k=list('todos').filter(t=>!t.done&&(t.assignees||[]).includes(p.id)).length;return `<li class="row"><div><h4>${esc(p.name)}</h4><p class="sub">${esc([k?k+' open to-do'+(k>1?'s':''):'',p.id===payer()?'Reimburses spending':'',p.note].filter(Boolean).join(' · '))}</p></div>${ed('people',p.id,p.name)}</li>`}).join('')}</ul></div>`).join('')}</div>${owner&&window.HUB_ADMIN||''}`}
+ return `<div class="top"><h2>Family</h2>${add('people','Add a person')}</div><div class="fam">${Object.entries(g).map(([n,a])=>`<div><h3>${esc(n)}</h3><ul>${a.map(p=>{const k=list('todos').filter(t=>!t.done&&(t.assignees||[]).includes(p.id)).length;return `<li class="row"><div><h4>${esc(p.name)}</h4><p class="sub">${esc([p.child?'Child':'',k?k+' open to-do'+(k>1?'s':''):'',p.id===payer()?'Reimburses spending':'',p.note].filter(Boolean).join(' · '))}</p></div>${ed('people',p.id,p.name)}</li>`}).join('')}</ul></div>`).join('')}</div>${owner&&window.HUB_ADMIN||''}`}
 };
 
 // ---- forms ----
 const dayOpts=()=>[['before','Before we go'],...days().map(d=>[d.id,fmt(d.date)+', '+d.title])];
-const ppl=()=>people().map(p=>[p.id,p.name]);
+const ppl=()=>people().map(p=>[p.id,p.name]),grown=()=>adults().map(p=>[p.id,p.name]);
 const F={
-todos:{one:'to-do',f:()=>[['title','What needs doing?','text',1],['assignees','Who is doing it?','picks'],['lead','Who is ultimately responsible?','select',0,[['','No one chosen'],...ppl()]],['due','Due date','date'],['day','Which day is it for?','select',0,dayOpts()],['note','Notes','area']]},
+todos:{one:'to-do',f:()=>[['title','What needs doing?','text',1],['assignees','Who is doing it?','picks',0,grown()],['lead','Who is ultimately responsible?','select',0,[['','No one chosen'],...grown()]],['due','Due date','date'],['day','Which day is it for?','select',0,dayOpts()],['note','Notes','area']]},
 plans:{one:'plan',f:()=>[['title','What is the plan?','text',1],['day','Day','select',0,dayOpts().slice(1)],['time','Time','time'],['who','Who is going?','picks'],['note','Notes','area']]},
-expenses:{one:'expense',f:()=>[['what','What was it for?','text',1],['amount','Amount in US dollars','number',1],['paidBy','Who paid?','select',1,[['','Choose a person'],...ppl()]],['date','Date','date'],['category','Category','select',0,['','Cruise fare','Flights','Hotel','Ground transport','Excursions','Food and drink','Onboard','Other'].map(x=>[x,x||'None'])],['claim',(payer()?name(payer()):'Someone')+' will reimburse this','check'],['paidOn','Date reimbursed, if it has been','date'],['note','Notes','area']]},
+expenses:{one:'expense',f:()=>[['what','What was it for?','text',1],['amount','Amount in US dollars','number',1],['paidBy','Who paid?','select',1,[['','Choose a person'],...grown()]],['date','Date','date'],['category','Category','select',0,['','Cruise fare','Flights','Hotel','Ground transport','Excursions','Food and drink','Onboard','Other'].map(x=>[x,x||'None'])],['claim',(payer()?name(payer()):'Someone')+' will reimburse this','check'],['paidOn','Date reimbursed, if it has been','date'],['note','Notes','area']]},
 travel:{one:'travel',f:()=>[['who','Who is this for?','picks'],['way','Part of the trip','select',0,Object.entries(WAY)],['type','Type','select',0,['Flight','Drive','Train','Transfer','Hotel','Cruise'].map(x=>[x,x])],['from','From','text'],['to','To, or hotel name','text'],['date','Date','date'],['leaves','Leaves at','time'],['arrives','Arrives at','time'],['number','Airline and flight number','text'],['code','Reservation number','text'],['booked','This is booked or arranged','check'],['note','Notes','area']]},
-people:{one:'person',f:()=>[['name','Name','text',1],['group','Household','text'],['note','Notes','area']]},
+people:{one:'person',f:()=>[['name','Name','text',1],['group','Household','text'],['child','This is a child, so leave them out of to-dos and payments','check'],['note','Notes','area']]},
 days:{one:'day',f:()=>[['title','Place or title','text',1],['date','Date','date',1],['arrive','Arrive','time'],['depart','Depart','time'],['note','Notes','area']]}
 };
 const NEW={todos:()=>({day:view==='days'&&day?day:'before'}),plans:()=>({day}),expenses:()=>({date:today(),claim:true}),travel:()=>({way:'there',type:'Flight'}),people:()=>({}),days:()=>({})};
 const field=([k,l,t,req,opts],v)=>{const x=v[k],a=`id="f-${k}" name="${k}" ${req?'required':''}`;
- if(t==='picks')return `<fieldset><legend>${esc(l)}</legend><div class="picks"><label><input type="checkbox" id="all-${k}" data-all="${k}" ${ppl().length&&ppl().every(([id])=>(x||[]).includes(id))?'checked':''}>Everyone</label>${ppl().map(([id,n])=>`<label><input type="checkbox" name="${k}" value="${esc(id)}" ${(x||[]).includes(id)?'checked':''}>${esc(n)}</label>`).join('')}</div></fieldset>`;
+ if(t==='picks')return `<fieldset><legend>${esc(l)}</legend><div class="picks"><label><input type="checkbox" id="all-${k}" data-all="${k}" ${(opts||ppl()).every(([id])=>(x||[]).includes(id))?'checked':''}>${opts?'All adults':'Everyone'}</label>${(opts||ppl()).map(([id,n])=>`<label><input type="checkbox" name="${k}" value="${esc(id)}" ${(x||[]).includes(id)?'checked':''}>${esc(n)}</label>`).join('')}</div></fieldset>`;
  if(t==='check')return `<div class="picks" style="margin-top:14px"><label><input type="checkbox" ${a} ${x?'checked':''}>${esc(l)}</label></div>`;
  if(t==='select')return `<label>${esc(l)}<select ${a}>${opts.map(([o,n])=>`<option value="${esc(o)}" ${o===(x??'')?'selected':''}>${esc(n)}</option>`).join('')}</select></label>`;
  if(t==='area')return `<label>${esc(l)}<textarea ${a} rows="2">${esc(x)}</textarea></label>`;
@@ -264,7 +266,7 @@ document.addEventListener('change',e=>{const id=e.target.dataset?.tick,nid=e.tar
  if(nid){const on=e.target.checked;save(()=>db.doc('feedback/'+nid).update({handled:on})).then(ok=>{if(!ok)drawFb()});return}
  if(id){const on=e.target.checked,put=v=>()=>db.doc('todos/'+id).update({done:v,doneOn:v?today():''});save(put(on),on?'Completed.':'Moved back to open.',()=>save(put(!on)))}
  else if(e.target.id==='who'){who=e.target.value;try{localStorage.setItem('who',who)}catch{}draw()}});
-// "Everyone" ticks the whole family; the responsible person is always one of the people doing it
+// "Everyone" or "All adults" ticks the whole list; the responsible person is always one of the people doing it
 $('dlg').addEventListener('change',e=>{const t=e.target,k=t.dataset.all||t.name,lead=$('f-lead');
  const boxes=n=>[...$('dlg').querySelectorAll(`[name="${n}"][type=checkbox]`)];
  if(t.dataset.all)boxes(k).forEach(b=>b.checked=t.checked);
