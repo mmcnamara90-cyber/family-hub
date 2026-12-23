@@ -64,6 +64,7 @@ table{width:100%;border-collapse:collapse}th{text-align:start;font-size:14px;col
 .wishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin-top:22px}
 .wish{background:var(--land);color:var(--landink);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}.wish>p{font-size:18px;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
 .wish>div{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}.wish .e{color:inherit}
+.up{align-self:flex-start;background:var(--btn);color:var(--btnink);border:0;border-radius:22px;min-height:44px;padding:8px 18px;font-weight:600}.wish>.by{font-size:15px;margin-top:-6px}
 dialog{border:0;border-radius:20px;padding:24px;width:min(520px,calc(100vw - 24px));max-height:90vh;overflow:auto;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#04222bb0}
 label,fieldset{display:block;margin:14px 0 0;border:0;padding:0;font-weight:600}legend{padding:0}
@@ -133,6 +134,9 @@ const dayName=id=>id==='before'?'Before we go':D.days[id]?fmt(D.days[id].date)+'
 const hours=d=>[d.arrive&&'Arrive '+clock(d.arrive),d.depart&&'Depart '+clock(d.depart)].filter(Boolean).join(' · ');
 const todosFor=id=>list('todos').filter(t=>(t.day||'before')===id);
 
+// each upvote is its own field on the wish (v_ and the person's id), so two people voting at once both count
+const voters=w=>people().filter(p=>w['v_'+p.id]).map(p=>p.id);
+
 // ---- pieces ----
 const ed=(kind,id,label)=>canWrite===false?'':`<button class="e" id="e-${esc(id)}" data-edit="${kind}" data-id="${esc(id)}" aria-label="Edit ${esc(label)}">Edit</button>`;
 const add=(kind,text,cls='b',extra='')=>canWrite===false?'':`<button class="${cls}" data-add="${kind}" ${extra}>${text}</button>`;
@@ -194,9 +198,9 @@ travel(){
  ${Object.keys(WAY).map(w=>{const a=ls.filter(l=>l.way===w);return a.length?`<section><h3>${WAY[w]}</h3><ul>${a.map(legRow).join('')}</ul></section>`:''}).join('')}
  <p class="sub gap">Reservation numbers are fine here. Please leave out passport and card numbers, full birth dates and account logins.</p>`},
 wishes(){
- const ws=list('wishes').sort((a,b)=>(b.made||'').localeCompare(a.made||''));
- return `<div class="top"><h2>Wishes ✨</h2>${add('wishes','Add a wish')}</div><p class="sub">Your hopes and dreams for the trip, big or small. Everyone in the hub can read them.</p>
- ${ws.length?`<div class="wishes">${ws.map(w=>`<div class="wish"><p>${esc(w.text)}</p><div><span>${w.from?esc(name(w.from)):'Someone in the family'}</span>${ed('wishes',w.id,'this wish')}</div></div>`).join('')}</div>`:'<p class="gap">No wishes yet. Add the first one.</p>'}`},
+ const ws=list('wishes').map(w=>({...w,votes:voters(w)})).sort((a,b)=>b.votes.length-a.votes.length||(b.made||'').localeCompare(a.made||''));
+ return `<div class="top"><h2>Wishes ✨</h2>${add('wishes','Add a wish')}</div><p class="sub">Your hopes and dreams for the trip, big or small. Everyone in the hub can read them, and the most upvoted come first.</p>
+ ${ws.length?`<div class="wishes">${ws.map(w=>`<div class="wish"><p>${esc(w.text)}</p>${canWrite===false?'':`<button class="up" id="u-${esc(w.id)}" data-vote="${esc(w.id)}">▲ Upvote${w.votes.length?' · '+w.votes.length:''}</button>`}${w.votes.length?`<p class="by">Upvoted by ${esc(names(w.votes).replace('Everyone','everyone'))}</p>`:''}<div><span>${w.from?esc(name(w.from)):'Someone in the family'}</span>${ed('wishes',w.id,'this wish')}</div></div>`).join('')}</div>`:'<p class="gap">No wishes yet. Add the first one.</p>'}`},
 family(){
  const g={};people().forEach(p=>(g[p.group||'Everyone else']??=[]).push(p));
  return `<div class="top"><h2>Family</h2>${add('people','Add a person')}</div><div class="fam">${Object.entries(g).map(([n,a])=>`<div><h3>${esc(n)}</h3><ul>${a.map(p=>{const k=list('todos').filter(t=>!t.done&&(t.assignees||[]).includes(p.id)).length;return `<li class="row"><div><h4>${esc(p.name)}</h4><p class="sub">${esc([p.child?'Child':'',k?k+' open to-do'+(k>1?'s':''):'',p.id===payer()?'Reimburses spending':'',p.note].filter(Boolean).join(' · '))}</p></div>${ed('people',p.id,p.name)}</li>`}).join('')}</ul></div>`).join('')}</div>${owner&&window.HUB_ADMIN||''}`}
@@ -211,6 +215,7 @@ plans:{one:'plan',f:()=>[['title','What is the plan?','text',1],['day','Day','se
 expenses:{one:'expense',f:()=>[['what','What was it for?','text',1],['amount','Amount in US dollars','number',1],['paidBy','Who paid?','select',1,[['','Choose a person'],...grown()]],['date','Date','date'],['category','Category','select',0,['','Cruise fare','Flights','Hotel','Ground transport','Excursions','Food and drink','Onboard','Other'].map(x=>[x,x||'None'])],['claim',(payer()?name(payer()):'Someone')+' will reimburse this','check'],['paidOn','Date reimbursed, if it has been','date'],['note','Notes','area']]},
 travel:{one:'travel',f:()=>[['who','Who is this for?','picks'],['way','Part of the trip','select',0,Object.entries(WAY)],['type','Type','select',0,['Flight','Drive','Train','Transfer','Hotel','Cruise'].map(x=>[x,x])],['from','From','text'],['to','To, or hotel name','text'],['date','Date','date'],['leaves','Leaves at','time'],['arrives','Arrives at','time'],['number','Airline and flight number','text'],['code','Reservation number','text'],['booked','This is booked or arranged','check'],['note','Notes','area']]},
 wishes:{one:'wish',f:()=>[['text','What are you hoping for?','area',1],['from','Whose wish is it? (optional)','select',0,[['','No name'],...ppl()]]]},
+votes:{one:'upvote',title:'Upvote this wish',f:()=>[['who','Who wants this too? Untick a name to take it back.','picks']]},
 people:{one:'person',f:()=>[['name','Name','text',1],['group','Household','text'],['child','This is a child, so leave them out of to-dos and payments','check'],['note','Notes','area']]},
 days:{one:'day',f:()=>[['title','Place or title','text',1],['date','Date','date',1],['arrive','Arrive','time'],['depart','Depart','time'],['note','Notes','area']]}
 };
@@ -224,8 +229,8 @@ const field=([k,l,t,req,opts],v)=>{const x=v[k],a=`id="f-${k}" name="${k}" ${req
 function openForm(kind,id,vals){
  const v=vals||(id?D[kind][id]:NEW[kind]());if(!v)return;
  form={kind,id:id||null};
- const keep=(kind==='people'&&id)||(kind==='days'&&id);
- $('dlg').innerHTML=`<form id="frm"><h2 id="dt" style="font-size:26px">${id?'Edit':'Add'} ${id||kind==='travel'?'':/^[aeiou]/.test(F[kind].one)?'an ':'a '}${F[kind].one}</h2>${F[kind].f().map(f=>field(f,v)).join('')}<div class="acts"><button class="b">Save</button><button type="button" class="g" data-close>Cancel</button>${id&&!keep?'<button type="button" class="e" data-del>Delete</button>':''}</div></form>`;
+ const keep=['people','days','votes'].includes(kind)&&id;if(kind==='votes')form.had=v.who;
+ $('dlg').innerHTML=`<form id="frm"><h2 id="dt" style="font-size:26px">${F[kind].title||`${id?'Edit':'Add'} ${id||kind==='travel'?'':/^[aeiou]/.test(F[kind].one)?'an ':'a '}${F[kind].one}`}</h2>${kind==='votes'?`<p class="sub" style="margin-top:8px">${esc(D.wishes[id]?.text)}</p>`:''}${F[kind].f().map(f=>field(f,v)).join('')}<div class="acts"><button class="b">Save</button><button type="button" class="g" data-close>Cancel</button>${id&&!keep?'<button type="button" class="e" data-del>Delete</button>':''}</div></form>`;
  if(!$('dlg').open)$('dlg').showModal()}
 function readForm(){const o={},fm=$('frm');for(const [k,,t] of F[form.kind].f()){
  if(t==='picks')o[k]=[...fm.querySelectorAll(`[name="${k}"]:checked`)].map(e=>e.value);
@@ -256,11 +261,12 @@ const goDay=id=>{day=id;view='days';if(location.hash==='#'+PRE+'day-'+id)draw();
 // ---- events ----
 addEventListener('hashchange',route);
 document.addEventListener('click',async ev=>{
- const t=ev.target.closest('[data-port],[data-day],[data-add],[data-edit],[data-shown],[data-settle],[data-close],[data-del]');if(!t)return;const d=t.dataset;
+ const t=ev.target.closest('[data-port],[data-day],[data-add],[data-edit],[data-shown],[data-vote],[data-settle],[data-close],[data-del]');if(!t)return;const d=t.dataset;
  if(d.port){const x=days().find(y=>y.port===d.port);if(x)goDay(x.id)}
  else if(d.day)goDay(d.day);
  else if(d.add)openForm(d.add);
  else if(d.edit)openForm(d.edit,d.id);
+ else if(d.vote)openForm('votes',d.vote,{who:voters(D.wishes[d.vote]||{})});
  else if(d.shown){shown=d.shown;draw()}
  else if('close' in d)closeForm();
  else if('del' in d){const {kind,id}=form,old=D[kind][id];closeForm();await save(()=>db.doc(kind+'/'+id).delete(),'Deleted.',()=>save(()=>db.doc(kind+'/'+id).set(old),'Put back.'))}
@@ -282,7 +288,9 @@ $('dlg').addEventListener('change',e=>{const t=e.target,k=t.dataset.all||t.name,
  if(lead&&k==='assignees'&&lead.value&&!boxes(k).some(b=>b.checked&&b.value===lead.value))lead.value='';
  const n=t===lead?'assignees':k,all=$('all-'+n);if(all)all.checked=boxes(n).every(b=>b.checked)});
 $('dlg').addEventListener('close',()=>{form=null});
-$('dlg').addEventListener('submit',async e=>{e.preventDefault();const {kind,id}=form,o=readForm(),btn=e.target.querySelector('.b');btn.disabled=true;
+$('dlg').addEventListener('submit',async e=>{e.preventDefault();const {kind,id,had}=form,o=readForm(),btn=e.target.querySelector('.b');btn.disabled=true;
+ if(kind==='votes'){const ch={};people().forEach(p=>{const on=o.who.includes(p.id);if(on!==had.includes(p.id))ch['v_'+p.id]=on});
+  if(!Object.keys(ch).length||await save(()=>db.doc('wishes/'+id).update(ch),'Saved.'))closeForm();else btn.disabled=false;return}
  if(kind==='people'&&!id)o.order=people().length+1;
  if(kind==='todos'&&!id)o.done=false;
  if(kind==='wishes'&&!id)o.made=new Date().toISOString();
