@@ -61,6 +61,9 @@ ul{list-style:none;margin:0;padding:0}
 table{width:100%;border-collapse:collapse}th{text-align:start;font-size:14px;color:var(--soft)}td,th{padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}thead th{border:0}
 .fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px}
 .note{background:var(--sun);color:#06303a;border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.wishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin-top:22px}
+.wish{background:var(--land);color:var(--landink);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}.wish>p{font-size:18px;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
+.wish>div{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}.wish .e{color:inherit}
 dialog{border:0;border-radius:20px;padding:24px;width:min(520px,calc(100vw - 24px));max-height:90vh;overflow:auto;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#04222bb0}
 label,fieldset{display:block;margin:14px 0 0;border:0;padding:0;font-weight:600}legend{padding:0}
@@ -91,7 +94,7 @@ label>input,label>select,label>textarea{display:block;width:100%;margin-top:4px;
 <form id="fbf"><label for="fbt">What feedback would you like to see this hub incorporate? How can we improve it to meet everyone's needs?<textarea id="fbt" rows="2" maxlength="4000" required placeholder="For example: show flight times on each day"></textarea></label><button class="b" id="fbb">Send feedback</button></form>
 <p class="sub" id="fbn">Write it as an instruction, in your own words. The trip organizer and Claude will go through every note. Your name isn't saved with it.</p>
 <details id="fbl" hidden><summary></summary><ul></ul></details></div></section>
-<nav aria-label="Sections"><a data-v="days" href="#days">Days</a><a data-v="todos" href="#todos">To-dos</a><a data-v="spending" href="#spending">Spending</a><a data-v="travel" href="#travel">Travel</a><a data-v="family" href="#family">Family</a></nav>
+<nav aria-label="Sections"><a data-v="days" href="#days">Days</a><a data-v="todos" href="#todos">To-dos</a><a data-v="spending" href="#spending">Spending</a><a data-v="travel" href="#travel">Travel</a><a data-v="family" href="#family">Family</a><a data-v="wishes" href="#wishes">Wishes ✨</a></nav>
 <main><div id="msg" role="status"></div><div id="view"><p class="sub">Loading the trip…</p></div></main>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <div id="toast" role="status" hidden></div>
@@ -99,7 +102,7 @@ label>input,label>select,label>textarea{display:block;width:100%;margin-top:4px;
 {
 const $=i=>document.getElementById(i),
 esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COLS=['people','days','todos','plans','expenses','travel','settings'];
+const COLS=['people','days','todos','plans','expenses','travel','settings','wishes'];
 const D={},ready={};COLS.forEach(c=>D[c]={});
 const PRE=window.HUB_PRE||'';document.querySelectorAll('nav a').forEach(a=>a.href='#'+PRE+a.dataset.v);
 let db=null,canWrite=null,view='days',day=null,who='',shown='open',form=null,toastT=0;
@@ -190,6 +193,10 @@ travel(){
  <table class="stack"><thead><tr><th>Who</th><th>Getting there</th><th>Getting home</th></tr></thead><tbody>${people().map(p=>`<tr><td data-l="Who"><b>${esc(p.name)}</b></td><td data-l="Getting there">${cell(p,'there')}</td><td data-l="Getting home">${cell(p,'home')}</td></tr>`).join('')}</tbody></table>
  ${Object.keys(WAY).map(w=>{const a=ls.filter(l=>l.way===w);return a.length?`<section><h3>${WAY[w]}</h3><ul>${a.map(legRow).join('')}</ul></section>`:''}).join('')}
  <p class="sub gap">Reservation numbers are fine here. Please leave out passport and card numbers, full birth dates and account logins.</p>`},
+wishes(){
+ const ws=list('wishes').sort((a,b)=>(b.made||'').localeCompare(a.made||''));
+ return `<div class="top"><h2>Wishes ✨</h2>${add('wishes','Add a wish')}</div><p class="sub">Your hopes and dreams for the trip, big or small. Everyone in the hub can read them.</p>
+ ${ws.length?`<div class="wishes">${ws.map(w=>`<div class="wish"><p>${esc(w.text)}</p><div><span>${w.from?esc(name(w.from)):'Someone in the family'}</span>${ed('wishes',w.id,'this wish')}</div></div>`).join('')}</div>`:'<p class="gap">No wishes yet. Add the first one.</p>'}`},
 family(){
  const g={};people().forEach(p=>(g[p.group||'Everyone else']??=[]).push(p));
  return `<div class="top"><h2>Family</h2>${add('people','Add a person')}</div><div class="fam">${Object.entries(g).map(([n,a])=>`<div><h3>${esc(n)}</h3><ul>${a.map(p=>{const k=list('todos').filter(t=>!t.done&&(t.assignees||[]).includes(p.id)).length;return `<li class="row"><div><h4>${esc(p.name)}</h4><p class="sub">${esc([p.child?'Child':'',k?k+' open to-do'+(k>1?'s':''):'',p.id===payer()?'Reimburses spending':'',p.note].filter(Boolean).join(' · '))}</p></div>${ed('people',p.id,p.name)}</li>`}).join('')}</ul></div>`).join('')}</div>${owner&&window.HUB_ADMIN||''}`}
@@ -203,10 +210,11 @@ todos:{one:'to-do',f:()=>[['title','What needs doing?','text',1],['assignees','W
 plans:{one:'plan',f:()=>[['title','What is the plan?','text',1],['day','Day','select',0,dayOpts().slice(1)],['time','Time','time'],['who','Who is going?','picks'],['note','Notes','area']]},
 expenses:{one:'expense',f:()=>[['what','What was it for?','text',1],['amount','Amount in US dollars','number',1],['paidBy','Who paid?','select',1,[['','Choose a person'],...grown()]],['date','Date','date'],['category','Category','select',0,['','Cruise fare','Flights','Hotel','Ground transport','Excursions','Food and drink','Onboard','Other'].map(x=>[x,x||'None'])],['claim',(payer()?name(payer()):'Someone')+' will reimburse this','check'],['paidOn','Date reimbursed, if it has been','date'],['note','Notes','area']]},
 travel:{one:'travel',f:()=>[['who','Who is this for?','picks'],['way','Part of the trip','select',0,Object.entries(WAY)],['type','Type','select',0,['Flight','Drive','Train','Transfer','Hotel','Cruise'].map(x=>[x,x])],['from','From','text'],['to','To, or hotel name','text'],['date','Date','date'],['leaves','Leaves at','time'],['arrives','Arrives at','time'],['number','Airline and flight number','text'],['code','Reservation number','text'],['booked','This is booked or arranged','check'],['note','Notes','area']]},
+wishes:{one:'wish',f:()=>[['text','What are you hoping for?','area',1],['from','Whose wish is it? (optional)','select',0,[['','No name'],...ppl()]]]},
 people:{one:'person',f:()=>[['name','Name','text',1],['group','Household','text'],['child','This is a child, so leave them out of to-dos and payments','check'],['note','Notes','area']]},
 days:{one:'day',f:()=>[['title','Place or title','text',1],['date','Date','date',1],['arrive','Arrive','time'],['depart','Depart','time'],['note','Notes','area']]}
 };
-const NEW={todos:()=>({day:view==='days'&&day?day:'before'}),plans:()=>({day}),expenses:()=>({date:today(),claim:true}),travel:()=>({way:'there',type:'Flight'}),people:()=>({}),days:()=>({})};
+const NEW={todos:()=>({day:view==='days'&&day?day:'before'}),plans:()=>({day}),expenses:()=>({date:today(),claim:true}),travel:()=>({way:'there',type:'Flight'}),people:()=>({}),wishes:()=>({}),days:()=>({})};
 const field=([k,l,t,req,opts],v)=>{const x=v[k],a=`id="f-${k}" name="${k}" ${req?'required':''}`;
  if(t==='picks')return `<fieldset><legend>${esc(l)}</legend><div class="picks"><label><input type="checkbox" id="all-${k}" data-all="${k}" ${(opts||ppl()).every(([id])=>(x||[]).includes(id))?'checked':''}>${opts?'All adults':'Everyone'}</label>${(opts||ppl()).map(([id,n])=>`<label><input type="checkbox" name="${k}" value="${esc(id)}" ${(x||[]).includes(id)?'checked':''}>${esc(n)}</label>`).join('')}</div></fieldset>`;
  if(t==='check')return `<div class="picks" style="margin-top:14px"><label><input type="checkbox" ${a} ${x?'checked':''}>${esc(l)}</label></div>`;
@@ -277,6 +285,7 @@ $('dlg').addEventListener('close',()=>{form=null});
 $('dlg').addEventListener('submit',async e=>{e.preventDefault();const {kind,id}=form,o=readForm(),btn=e.target.querySelector('.b');btn.disabled=true;
  if(kind==='people'&&!id)o.order=people().length+1;
  if(kind==='todos'&&!id)o.done=false;
+ if(kind==='wishes'&&!id)o.made=new Date().toISOString();
  const ok=await save(()=>id?db.doc(kind+'/'+id).update(o):db.collection(kind).add(o),'Saved.');
  if(ok)closeForm();else btn.disabled=false});
 

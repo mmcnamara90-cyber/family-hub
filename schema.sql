@@ -43,7 +43,7 @@ language plpgsql security definer set search_path = '' as $$
 declare r text := hub.role_of(k); n int;
 begin
   if r is null then raise exception 'bad_key' using errcode = '28000'; end if;
-  if hub_write.c not in ('people','days','todos','plans','expenses','travel','settings','feedback')
+  if hub_write.c not in ('people','days','todos','plans','expenses','travel','settings','feedback','wishes')
      or hub_write.i !~ '^[A-Za-z0-9_-]{1,64}$' or hub_write.op not in ('set','update','delete') then
     raise exception 'bad_request' using errcode = '22023'; end if;
   if r <> 'owner' and (hub_write.c = 'settings' or (hub_write.c = 'feedback' and (hub_write.op <> 'set'
