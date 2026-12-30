@@ -61,6 +61,10 @@ ul{list-style:none;margin:0;padding:0}
 table{width:100%;border-collapse:collapse}th{text-align:start;font-size:14px;color:var(--soft)}td,th{padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}thead th{border:0}
 .fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:28px}
 .note{background:var(--sun);color:#06303a;border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.it button{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:22px;align-items:start;width:100%;text-align:start;background:none;border:0;border-top:1px solid var(--line);padding:10px 0}
+.it li:last-child button{border-bottom:1px solid var(--line)}.it button:hover h3{text-decoration:underline;text-underline-offset:4px}
+.it .d{background:var(--panel);border-radius:14px;padding:8px 4px;text-align:center;font-size:14px;line-height:1.3}.it .d b{display:block;font:400 26px/1.1 "Paytone One",Figtree,sans-serif}
+.it .now .d{background:var(--sun);color:#06303a}.it .port .d{background:var(--sea);color:#fff}.it h3{font-size:20px}.it p{margin-top:2px}.it .n{color:var(--soft);font-size:15px}.it .pl{font-weight:600}
 .wishes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin-top:22px}
 .wish{background:var(--land);color:var(--landink);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}.wish>p{font-size:18px;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
 .wish>div{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:10px}.wish .e{color:inherit}
@@ -75,10 +79,11 @@ label>input,label>select,label>textarea{display:block;width:100%;margin-top:4px;
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.acts .e{margin:0 0 0 auto}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);border-radius:24px;padding:6px 20px;display:flex;gap:14px;align-items:center;min-height:48px;width:max-content;max-width:calc(100vw - 24px)}
 #toast[hidden]{display:none}#toast button{background:none;border:0;text-decoration:underline;font-weight:700;min-height:44px}
-@media(max-width:760px){.day{grid-template-columns:minmax(0,1fr);gap:28px}.strip{grid-auto-columns:138px}header,header svg{height:270px}header svg{width:144px;right:0}.fb form{grid-template-columns:minmax(0,1fr)}.hero p{max-width:17ch}h2{font-size:28px}}
+@media(min-width:761px){#fbd>summary{display:none}}
+@media(max-width:760px){.it button{grid-template-columns:62px minmax(0,1fr);gap:14px}.it .n{grid-column:2;margin-top:-10px}.it .n:empty{display:none}.fb>div{padding-block:6px}.day{grid-template-columns:minmax(0,1fr);gap:28px}.strip{grid-auto-columns:138px}header,header svg{height:270px}header svg{width:144px;right:0}.fb form{grid-template-columns:minmax(0,1fr)}.hero p{max-width:17ch}h2{font-size:28px}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--soft)}.stack td:empty{display:none}}
 </style></head><body>
-<p class="soft" id="soft">This is a soft launch, not the official version. We're taking feedback through December 31.</p>
+<p class="soft" id="soft">This is a soft launch, not the official version. We're taking feedback through January 7.</p>
 <header>
 <svg viewBox="0 0 224 420" aria-label="Route map">
 <path class="land" d="M-4000-50V276H-60L-30 280 0 274 14 300 22 326 38 372 50 386 66 378 70 350 60 310 44 280 42 258 54 226 88 204 114 180 138 170 158 152 146 116 166 82 180 60 188 38 222 26 260-50Z"/>
@@ -92,10 +97,10 @@ label>input,label>select,label>textarea{display:block;width:100%;margin-top:4px;
 <div class="hero"><h1 id="ttl">Family cruise hub</h1><p id="cd"></p></div>
 </header>
 <section class="fb" id="fb" aria-label="Feedback"><div>
-<form id="fbf"><label for="fbt">What feedback would you like to see this hub incorporate? How can we improve it to meet everyone's needs?<textarea id="fbt" rows="2" maxlength="4000" required placeholder="For example: show flight times on each day"></textarea></label><button class="b" id="fbb">Send feedback</button></form>
-<p class="sub" id="fbn">Write it as an instruction, in your own words. The trip organizer and Claude will go through every note. Your name isn't saved with it.</p>
+<details id="fbd"><summary>Share feedback on this hub</summary><form id="fbf"><label for="fbt">What feedback would you like to see this hub incorporate? How can we improve it to meet everyone's needs?<textarea id="fbt" rows="2" maxlength="4000" required placeholder="For example: show flight times on each day"></textarea></label><button class="b" id="fbb">Send feedback</button></form>
+<p class="sub" id="fbn">Write it as an instruction, in your own words. The trip organizer and Claude will go through every note. Your name isn't saved with it.</p></details>
 <details id="fbl" hidden><summary></summary><ul></ul></details></div></section>
-<nav aria-label="Sections"><a data-v="days" href="#days">Days</a><a data-v="todos" href="#todos">To-dos</a><a data-v="spending" href="#spending">Spending</a><a data-v="travel" href="#travel">Travel</a><a data-v="packing" href="#packing">Packing</a><a data-v="family" href="#family">Family</a><a data-v="wishes" href="#wishes">Wishes ✨</a></nav>
+<nav aria-label="Sections"><a data-v="itinerary" href="#itinerary">Itinerary</a><a data-v="days" href="#days">Days</a><a data-v="todos" href="#todos">To-dos</a><a data-v="spending" href="#spending">Spending</a><a data-v="travel" href="#travel">Travel</a><a data-v="packing" href="#packing">Packing</a><a data-v="family" href="#family">Family</a><a data-v="wishes" href="#wishes">Wishes ✨</a></nav>
 <main><div id="msg" role="status"></div><div id="view"><p class="sub">Loading the trip…</p></div></main>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <div id="toast" role="status" hidden></div>
@@ -106,7 +111,7 @@ esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 const COLS=['people','days','todos','plans','expenses','travel','settings','wishes','supplies'];
 const D={},ready={};COLS.forEach(c=>D[c]={});
 const PRE=window.HUB_PRE||'';document.querySelectorAll('nav a').forEach(a=>a.href='#'+PRE+a.dataset.v);
-let db=null,canWrite=null,view='days',day=null,who='',shown='open',form=null,toastT=0;
+let db=null,canWrite=null,view='itinerary',day=null,who='',shown='open',form=null,toastT=0;
 try{who=localStorage.getItem('who')||''}catch{}
 
 // ---- dates and money ----
@@ -151,9 +156,11 @@ const legRow=l=>`<li class="row"><div><h4>${esc(l.type)}: ${esc(legText(l))} ${t
 const WAY={there:'Getting there',home:'Getting home',during:'During the trip'};
 
 // ---- feedback: text and date only, never who sent it ----
-const FB_END='2026-12-31';let owner=false,notes=[];
+const FB_END='2027-01-07';let owner=false,notes=[];
+// on a phone the box starts as one line, so the itinerary shows sooner
+const wide=matchMedia('(min-width:761px)'),fit=()=>$('fbd').open=wide.matches;fit();wide.addEventListener('change',fit);
 function drawFb(){
- const over=today()>FB_END;$('soft').hidden=over;$('fb').hidden=over&&!owner;$('fbf').hidden=over;$('fbn').hidden=over;
+ const over=today()>FB_END;$('soft').hidden=over;$('fb').hidden=over&&!owner;$('fbd').hidden=over;
  if(canWrite===false){$('fbt').disabled=$('fbb').disabled=true;$('fbn').textContent='To send feedback here, ask the trip organizer for the link.'}
  $('fbl').hidden=!owner;if(!owner)return;
  const open=notes.filter(n=>!n.handled).length;
@@ -162,6 +169,10 @@ function drawFb(){
 
 // ---- the five views ----
 const V={
+itinerary(){
+ return `<h2 style="margin:10px 0 18px">The trip at a glance</h2><ul class="it">${days().map(d=>{
+  const plans=list('plans').filter(p=>p.day===d.id).sort(by('time','title')),legs=list('travel').filter(l=>l.date===d.date).sort(by('leaves')),n=todosFor(d.id).filter(t=>!t.done).length,w=d.weather;
+  return `<li class="${d.date===today()?'now':d.port?'port':''}"><button id="i-${esc(d.id)}" data-day="${esc(d.id)}"><span class="d">${fmt(d.date,{weekday:'short'})}<b>${fmt(d.date,{day:'numeric'})}</b></span><span><h3>${esc(d.title)}</h3>${hours(d)?`<p>${esc(hours(d))}</p>`:''}${w?`<p class="sub">${esc(w.high)}° / ${esc(w.low)}° ${esc(w.sky)}</p>`:''}${legs.map(l=>`<p class="pl">${l.leaves?clock(l.leaves)+' · ':''}${esc(l.type)}: ${esc(legText(l))}</p>`).join('')}${plans.map(p=>`<p class="pl">${p.time?clock(p.time)+' · ':''}${esc(p.title)}</p>`).join('')}</span><span class="n">${n?n+' to do':''}</span></button></li>`}).join('')}</ul><p class="sub gap">Tap a day for its plans and to-dos.</p>`},
 days(){
  const ds=days(),all=[{id:'before',title:'Before we go'},...ds];
  if(!day||!all.some(d=>d.id===day))day=(ds.find(d=>d.date===today())||all[0]).id;
@@ -265,7 +276,7 @@ function draw(){
  $('view').innerHTML=(canWrite===false?'<p class="note">You can look around, but only people with the full link can make changes.</p>':'')+V[view]();
  if(sc!=null&&document.querySelector('.strip'))document.querySelector('.strip').scrollLeft=sc;
  if(f&&!form)$(f)?.focus({preventScroll:true})}
-function route(){const h=location.hash.slice(1).replace(PRE,'');if(h.startsWith('day-')){view='days';day=h.slice(4)}else view=V[h]?h:'days';draw()}
+function route(){const h=location.hash.slice(1).replace(PRE,'');if(h.startsWith('day-')){view='days';day=h.slice(4)}else view=V[h]?h:'itinerary';draw()}
 const goDay=id=>{day=id;view='days';if(location.hash==='#'+PRE+'day-'+id)draw();else location.hash=PRE+'day-'+id};
 
 // ---- events ----
